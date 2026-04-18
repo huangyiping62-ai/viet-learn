@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>越南語完整學習 · Học Tiếng Việt</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Noto+Serif+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:    #C0392B;
+  --red2:   #E74C3C;
+  --gold:   #F5A623;
+  --star:   #FFDD00;
+  --dark:   #1C1208;
+  --mid:    #7B5E3A;
+  --cream:  #FDF6E8;
+  --card:   #FFFBF2;
+  --border: #E2CCB0;
+  --green:  #27AE60;
+  --blue:   #2980B9;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--cream);color:var(--dark);min-height:100vh;overflow-x:hidden}
+
+/* ── HEADER ── */
+header{background:var(--red);padding:14px 20px 10px;text-align:center;position:relative;overflow:hidden}
+header::before{content:'★';font-size:180px;color:rgba(255,221,0,.06);position:absolute;top:-50px;left:50%;transform:translateX(-50%);pointer-events:none;line-height:1}
+header h1{font-family:'Noto Serif Display',serif;font-size:18px;color:#fff;letter-spacing:.5px;line-height:1.2}
+header h1 small{font-family:'Be Vietnam Pro',sans-serif;font-size:11px;font-weight:300;opacity:.8;display:block;letter-spacing:1.5px}
+.hdr-sub{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:6px;flex-wrap:wrap}
+.badge{border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.voice-badge{background:rgba(255,221,0,.2);border:1px solid rgba(255,221,0,.5);color:var(--star)}
+.count-badge{background:rgba(255,255,255,.15);color:rgba(255,255,255,.85)}
+
+/* ── TTS BAR ── */
+.tts-bar{background:rgba(0,0,0,.03);border-bottom:1px solid var(--border);padding:6px 16px;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mid);font-weight:600}
+.tts-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0;transition:background .3s}
+.tts-dot.ready{background:var(--green)}
+.tts-dot.speaking{background:var(--red);animation:pulse .6s ease infinite}
+
+/* ── NAV ── */
+.nav{display:flex;background:var(--dark);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex:0 0 auto;padding:10px 14px;font-size:10px;font-weight:700;color:rgba(255,255,255,.4);background:none;border:none;cursor:pointer;letter-spacing:.3px;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;font-family:'Be Vietnam Pro',sans-serif}
+.nav-btn.active{color:var(--star);border-bottom-color:var(--star)}
+
+/* ── SECTIONS ── */
+.section{display:none;padding:16px 14px 60px;animation:fadeUp .3s ease}
+.section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sec-title{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--mid);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── SPEAK BUTTON ── */
+.speak-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgba(192,57,43,.1);border:none;cursor:pointer;font-size:15px;transition:all .18s;flex-shrink:0}
+.speak-btn:active,.speak-btn.speaking{background:var(--red);transform:scale(.92)}
+.speak-btn.speaking{animation:pulse .6s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.4)}50%{box-shadow:0 0 0 8px rgba(192,57,43,0)}}
+
+/* ── CHIPS ── */
+.lesson-chips{display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.lesson-chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:7px 13px;font-size:11px;font-weight:700;color:var(--mid);cursor:pointer;transition:all .15s;font-family:'Be Vietnam Pro',sans-serif}
+.chip.active{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ── TONE CARDS ── */
+.tone-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.tone-card{background:var(--card);border-radius:14px;padding:15px 13px;border:1.5px solid var(--border);cursor:pointer;transition:transform .15s,border-color .2s;position:relative;overflow:hidden;-webkit-user-select:none}
+.tone-card:active,.tone-card.speaking{transform:scale(.96);border-color:var(--red)}
+.tone-card.speaking{box-shadow:0 0 0 3px rgba(192,57,43,.2)}
+.tone-mark{font-size:30px;font-weight:900;line-height:1}
+.tone-name{font-size:12px;font-weight:600;margin-top:3px}
+.tone-vn{font-size:10px;color:var(--mid);margin-top:1px}
+.tone-ex{font-size:22px;font-weight:800;margin-top:8px}
+.tone-meaning{font-size:11px;color:var(--mid);margin-top:1px}
+.tone-shape{position:absolute;right:8px;top:6px;font-size:20px;opacity:.12;font-weight:900}
+.tone-tap-hint{font-size:9px;color:var(--mid);margin-top:6px;opacity:.7}
+
+/* ── ALPHABET ── */
+.alpha-group{margin-bottom:16px}
+.alpha-label{font-size:10px;font-weight:700;color:var(--mid);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.alpha-row{display:flex;flex-wrap:wrap;gap:6px}
+.alpha-btn{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:700;color:var(--dark);cursor:pointer;transition:all .15s;min-width:40px;text-align:center;font-family:'Be Vietnam Pro',sans-serif}
+.alpha-btn span{display:block;font-size:9px;font-weight:400;color:var(--mid);margin-top:1px}
+.alpha-btn:active,.alpha-btn.speaking{background:var(--red);color:#fff;border-color:var(--red);transform:scale(.9)}
+.alpha-btn.speaking span{color:rgba(255,255,255,.7)}
+
+/* ── PHRASE CARDS ── */
+.phrase-card{background:var(--card);border-radius:14px;padding:14px;border:1.5px solid var(--border);margin-bottom:9px;display:flex;align-items:center;gap:12px;transition:border-color .2s;cursor:pointer}
+.phrase-card.speaking{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.12)}
+.ph-icon{width:40px;height:40px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ph-body{flex:1;min-width:0}
+.ph-vn{font-size:16px;font-weight:800;color:var(--dark);line-height:1.2}
+.ph-rom{font-size:10.5px;color:var(--red);font-weight:600;margin-top:2px}
+.ph-zh{font-size:12px;color:var(--mid);margin-top:3px}
+.ph-actions{display:flex;flex-direction:column;gap:5px;align-items:center;flex-shrink:0}
+.ph-slow{font-size:9px;font-weight:700;color:var(--mid);letter-spacing:.5px}
+
+/* ── DIALOGUE ── */
+.situation-block{margin-bottom:18px}
+.situation-label{background:var(--red);color:#fff;border-radius:10px 10px 0 0;padding:8px 14px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px}
+.dialogue-list{border:1.5px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
+.dialogue-row{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-bottom:1px solid rgba(226,204,176,.5);background:var(--card);transition:background .15s;cursor:pointer}
+.dialogue-row:last-child{border-bottom:none}
+.dialogue-row:active,.dialogue-row.speaking{background:rgba(192,57,43,.06)}
+.dr-speaker{font-size:10px;font-weight:800;color:var(--red);min-width:52px;padding-top:2px;flex-shrink:0}
+.dr-body{flex:1;min-width:0}
+.dr-vn{font-size:14px;font-weight:700;color:var(--dark);line-height:1.4}
+.dr-zh{font-size:11.5px;color:var(--mid);margin-top:2px;line-height:1.4}
+
+/* ── GRAMMAR ── */
+.gram-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.gram-head{padding:13px 15px;display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-user-select:none}
+.gram-head-icon{width:36px;height:36px;border-radius:10px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.gram-head-text{flex:1}
+.gram-lesson{font-size:10px;font-weight:700;color:var(--red);letter-spacing:.5px}
+.gram-topic{font-size:13px;font-weight:800;color:var(--dark);margin-top:1px}
+.gram-arrow{color:var(--mid);font-size:14px;transition:transform .2s;flex-shrink:0}
+.gram-card.open .gram-arrow{transform:rotate(180deg)}
+.gram-body{display:none;padding:0 15px 14px}
+.gram-card.open .gram-body{display:block}
+.gram-focus-label{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:8px}
+.gram-focus{background:rgba(192,57,43,.07);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:10px;font-size:12.5px;font-weight:700;color:var(--dark)}
+.gram-items{display:flex;flex-direction:column;gap:6px}
+.gram-item{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.5}
+.gram-item-kw{font-weight:800;color:var(--red);flex-shrink:0;min-width:70px}
+.gram-item-def{color:var(--mid)}
+.gram-ex-list{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.gram-ex{background:var(--cream);border-radius:8px;padding:8px 11px;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:8px}
+.gram-ex:active{background:rgba(192,57,43,.1)}
+.gram-ex-vn{font-size:13px;font-weight:700;color:var(--dark);flex:1}
+.gram-ex-zh{font-size:11px;color:var(--mid);margin-top:1px}
+
+/* ── QUIZ ── */
+.quiz-mode-row{display:flex;gap:7px;margin-bottom:10px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.quiz-mode-row::-webkit-scrollbar{display:none}
+.q-mode-btn{flex:0 0 auto;padding:7px 13px;background:var(--card);border:1.5px solid var(--border);border-radius:20px;font-size:11px;font-weight:700;color:var(--mid);cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;transition:all .15s;white-space:nowrap}
+.q-mode-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+.quiz-top{background:var(--red);border-radius:16px;padding:18px 16px 16px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
+.quiz-top::after{content:'★';position:absolute;right:-10px;bottom:-22px;font-size:90px;color:rgba(255,221,0,.12)}
+.q-meta{font-size:11px;color:rgba(255,255,255,.65);font-weight:600;margin-bottom:6px}
+.q-word{font-size:20px;font-weight:900;color:#fff;line-height:1.3;cursor:pointer;padding:4px 0}
+.q-zh-hint{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px;font-style:italic}
+.q-word-tap{font-size:11px;color:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;cursor:pointer}
+.q-word-tap .speak-btn{width:26px;height:26px;font-size:12px;background:rgba(255,255,255,.15)}
+.q-progress{height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin-top:12px;overflow:hidden}
+.q-bar{height:100%;background:var(--star);border-radius:2px;transition:width .4s ease}
+.q-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.opt{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:14px 8px;font-size:13px;font-weight:700;color:var(--dark);cursor:pointer;transition:all .15s;text-align:center;font-family:'Be Vietnam Pro',sans-serif;line-height:1.3}
+.opt:active:not(:disabled){transform:scale(.95)}
+.opt.correct{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+.q-feedback{text-align:center;padding:11px 14px;border-radius:12px;font-weight:700;font-size:13.5px;margin-bottom:13px;display:none;line-height:1.4}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:rgba(39,174,96,.12);color:var(--green)}
+.q-feedback.no{background:rgba(192,57,43,.1);color:var(--red)}
+.next-btn{width:100%;background:var(--red);color:#fff;border:none;border-radius:14px;padding:15px;font-size:14px;font-weight:800;cursor:pointer;display:none;letter-spacing:.3px;font-family:'Be Vietnam Pro',sans-serif}
+.next-btn.show{display:block}
+.result{text-align:center;padding:28px 16px;display:none}
+.result.show{display:block}
+.r-emoji{font-size:54px}
+.r-score{font-size:42px;font-weight:900;color:var(--red);margin:10px 0 4px}
+.r-label{font-size:13px;color:var(--mid);margin-bottom:22px}
+.r-retry{background:var(--red);color:#fff;border:none;border-radius:14px;padding:14px 30px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Be Vietnam Pro',sans-serif}
+
+/* ── CULTURE ── */
+.cult-card{background:var(--card);border-radius:16px;border:1.5px solid var(--border);overflow:hidden;margin-bottom:13px}
+.cult-head{background:var(--red);padding:13px 15px;display:flex;align-items:center;gap:10px}
+.cult-icon{font-size:22px}
+.cult-title{font-size:14px;font-weight:800;color:#fff}
+.cult-body{padding:13px 15px}
+.cult-body p{font-size:13px;line-height:1.75;color:var(--dark)}
+.cult-vn{display:flex;align-items:center;gap:8px;background:rgba(192,57,43,.07);border-left:3px solid var(--red);padding:9px 12px;border-radius:0 8px 8px 0;margin-top:10px;cursor:pointer;transition:background .15s}
+.cult-vn:active{background:rgba(192,57,43,.15)}
+.cult-vn-text{flex:1}
+.cult-vn-phrase{font-size:15px;font-weight:800;color:var(--red)}
+.cult-vn-zh{font-size:11px;color:var(--mid);margin-top:1px}
+
+/* ── INFO BOX ── */
+.info-box{background:var(--card);border:1.5px solid var(--border);border-radius:13px;padding:13px 14px;font-size:12.5px;line-height:1.8;color:var(--mid);margin-top:10px}
+.info-box strong{color:var(--dark)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--dark);color:var(--star);padding:9px 20px;border-radius:20px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s;z-index:999;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>越南語完整學習<small>Học Tiếng Việt · Toàn Diện</small></h1>
+  <div class="hdr-sub">
+    <span class="badge voice-badge">🔊 真人語音</span>
+    <span class="badge count-badge">📖 109句對話</span>
+    <span class="badge count-badge">🔤 29字母・6聲調</span>
+  </div>
+</header>
+
+<div class="tts-bar">
+  <div class="tts-dot" id="ttsDot"></div>
+  <span id="ttsStatus">正在載入越南語語音…</span>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('tones',this)">聲調</button>
+  <button class="nav-btn" onclick="showTab('alpha',this)">字母</button>
+  <button class="nav-btn" onclick="showTab('phrases',this)">常用句</button>
+  <button class="nav-btn" onclick="showTab('dialogue',this)">課文對話</button>
+  <button class="nav-btn" onclick="showTab('quiz',this)">測驗</button>
+  <button class="nav-btn" onclick="showTab('grammar',this)">語法</button>
+  <button class="nav-btn" onclick="showTab('culture',this)">文化</button>
+</nav>
+
+<!-- ══ 聲調 ══ -->
+<section id="tones" class="section active">
+  <div class="sec-title">六聲調系統</div>
+  <div class="tone-grid" id="toneGrid"></div>
+  <div class="info-box">
+    💡 <strong>點擊任何聲調卡片</strong>即可聆聽真人發音。同一個音節因聲調不同，意思完全不同。<br>
+    例如「ma」：ma（鬼）· má（臉頰）· mà（但）· mả（墓）· mã（馬）· mạ（秧苗）
+  </div>
+</section>
+
+<!-- ══ 字母 ══ -->
+<section id="alpha" class="section">
+  <div class="sec-title">越南語字母表</div>
+  <div class="alpha-group">
+    <div class="alpha-label">基本母音 — 點擊聆聽發音</div>
+    <div class="alpha-row" id="vowelRow"></div>
+  </div>
+  <div class="alpha-group">
+    <div class="alpha-label">子音</div>
+    <div class="alpha-row" id="consonantRow"></div>
+  </div>
+  <div class="alpha-group">
+    <div class="alpha-label">特殊母音（帶變音符號）</div>
+    <div class="alpha-row" id="specialRow"></div>
+  </div>
+  <div class="info-box">
+    💡 越南語使用<strong>羅馬字母</strong>拼寫（Chữ Quốc ngữ），共 <strong>29 個字母</strong>，沒有 f · j · w · z。
+  </div>
+</section>
+
+<!-- ══ 常用句 ══ -->
+<section id="phrases" class="section">
+  <div class="sec-title">常用句型（含注音）</div>
+  <div class="lesson-chips" id="phraseChips"></div>
+  <div id="phraseList"></div>
+</section>
+
+<!-- ══ 課文對話 ══ -->
+<section id="dialogue" class="section">
+  <div class="sec-title">課文對話（共109句）</div>
+  <div class="lesson-chips" id="dialogueChips"></div>
+  <div id="dialogueSituations"></div>
+</section>
+
+<!-- ══ 測驗 ══ -->
+<section id="quiz" class="section">
+  <div class="sec-title">綜合測驗</div>
+  <div class="quiz-mode-row" id="quizModeRow"></div>
+  <div id="quizArea">
+    <div class="quiz-top">
+      <div class="q-meta">第 <span id="qNum">1</span> 題，共 <span id="qTotal">10</span> 題　✓ <span id="qScore">0</span></div>
+      <div class="q-word" id="qWord" onclick="speakCurrent()">—</div>
+      <div class="q-zh-hint" id="qHint">選出正確的中文翻譯</div>
+      <div class="q-word-tap" onclick="speakCurrent()">
+        <button class="speak-btn" id="qSpeakBtn">🔊</button>
+        <span>點擊聆聽發音</span>
+      </div>
+      <div class="q-progress"><div class="q-bar" id="qBar" style="width:0%"></div></div>
+    </div>
+    <div class="q-opts" id="qOpts"></div>
+    <div class="q-feedback" id="qFeedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">下一題 →</button>
+  </div>
+  <div class="result" id="resultBox">
+    <div class="r-emoji" id="rEmoji">🎉</div>
+    <div class="r-score" id="rScore">0/10</div>
+    <div class="r-label" id="rLabel"></div>
+    <button class="r-retry" onclick="startQuiz()">再測一次 ↺</button>
+  </div>
+</section>
+
+<!-- ══ 語法 ══ -->
+<section id="grammar" class="section">
+  <div class="sec-title">語法重點（Bài 1–8）</div>
+  <div id="grammarCards"></div>
+</section>
+
+<!-- ══ 文化 ══ -->
+<section id="culture" class="section">
+  <div class="sec-title">越南文化知識</div>
+  <div id="cultureCards"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══ TTS ══ */
+let viVoice = null, currentSpeakEl = null;
+function initTTS() {
+  const dot = document.getElementById('ttsDot'), status = document.getElementById('ttsStatus');
+  if (!('speechSynthesis' in window)) { status.textContent = '此瀏覽器不支援語音'; return; }
+  function load() {
+    const v = speechSynthesis.getVoices();
+    viVoice = v.find(x => x.lang === 'vi-VN') || v.find(x => x.lang.startsWith('vi')) || null;
+    dot.className = 'tts-dot ready';
+    status.textContent = viVoice ? `語音就緒：${viVoice.name}` : '語音就緒（系統合成）';
+    setTimeout(() => { document.querySelector('.tts-bar').style.opacity = '.5'; }, 3000);
+  }
+  load();
+  if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = load;
+  setTimeout(load, 500); setTimeout(load, 1500);
+}
+function speak(text, el, rate = 1.0) {
+  if (!('speechSynthesis' in window)) { showToast('瀏覽器不支援語音'); return; }
+  speechSynthesis.cancel();
+  if (currentSpeakEl) { currentSpeakEl.classList.remove('speaking'); currentSpeakEl = null; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'vi-VN'; u.rate = rate; u.pitch = 1.0;
+  if (viVoice) u.voice = viVoice;
+  const dot = document.getElementById('ttsDot'), statusEl = document.getElementById('ttsStatus');
+  u.onstart = () => {
+    dot.className = 'tts-dot speaking'; statusEl.textContent = `播放：${text}`;
+    document.querySelector('.tts-bar').style.opacity = '1';
+    if (el) { el.classList.add('speaking'); currentSpeakEl = el; }
+  };
+  u.onend = u.onerror = () => {
+    dot.className = 'tts-dot ready'; statusEl.textContent = '點擊越南文字聆聽發音';
+    document.querySelector('.tts-bar').style.opacity = '.5';
+    if (el) el.classList.remove('speaking');
+    if (currentSpeakEl === el) currentSpeakEl = null;
+  };
+  speechSynthesis.speak(u);
+}
+
+/* ══ DATA — 聲調 ══ */
+const tones = [
+  {mark:'a', name:'平聲（無符號）',vn:'thanh ngang',example:'ma', meaning:'鬼',  shape:'—',  hex:'#2980B9'},
+  {mark:'á', name:'銳聲（升調）',  vn:'thanh sắc',  example:'má', meaning:'臉頰',shape:'↗',  hex:'#27AE60'},
+  {mark:'à', name:'玄聲（降調）',  vn:'thanh huyền',example:'mà', meaning:'但是',shape:'↘',  hex:'#8E44AD'},
+  {mark:'ả', name:'問聲（先降後升）',vn:'thanh hỏi',example:'mả', meaning:'墳墓',shape:'↙↗',hex:'#E67E22'},
+  {mark:'ã', name:'跌聲（波浪）',  vn:'thanh ngã',  example:'mã', meaning:'馬',  shape:'~',  hex:'#16A085'},
+  {mark:'ạ', name:'入聲（低降）',  vn:'thanh nặng', example:'mạ', meaning:'秧苗',shape:'↓',  hex:'#C0392B'},
+];
+
+/* ══ DATA — 字母 ══ */
+const vowels = [
+  {l:'a',p:'啊'},{l:'ă',p:'短啊'},{l:'â',p:'短厄'},{l:'e',p:'耶'},{l:'ê',p:'欸'},
+  {l:'i',p:'一'},{l:'o',p:'哦'},{l:'ô',p:'歐'},{l:'ơ',p:'厄'},{l:'u',p:'烏'},{l:'ư',p:'於'},{l:'y',p:'一'},
+];
+const consonants = [
+  {l:'b',p:'ㄅ'},{l:'c',p:'ㄍ'},{l:'ch',p:'ㄔ'},{l:'d',p:'ㄧ'},{l:'đ',p:'ㄉ'},
+  {l:'g',p:'ㄍ'},{l:'gh',p:'ㄍ'},{l:'gi',p:'ㄧ'},{l:'h',p:'ㄏ'},{l:'k',p:'ㄍ'},
+  {l:'kh',p:'ㄎ'},{l:'l',p:'ㄌ'},{l:'m',p:'ㄇ'},{l:'n',p:'ㄋ'},{l:'ng',p:'ㄥ'},
+  {l:'nh',p:'ㄣ'},{l:'p',p:'ㄆ'},{l:'ph',p:'ㄈ'},{l:'qu',p:'ㄎㄨ'},{l:'r',p:'ㄓ'},
+  {l:'s',p:'ㄒ'},{l:'t',p:'ㄊ'},{l:'th',p:'ㄊ'},{l:'tr',p:'ㄓ'},{l:'v',p:'ㄪ'},{l:'x',p:'ㄙ'},
+];
+const specials = [
+  {l:'ia',p:'耶'},{l:'iê',p:'耶'},{l:'ua',p:'哇'},{l:'uô',p:'哇歐'},{l:'ưa',p:'厄哇'},{l:'ươ',p:'哇厄'},
+];
+
+/* ══ DATA — 常用句 ══ */
+const phraseLessons = {
+  '問候':[
+    {vn:'Xin chào',            rom:'辛 嘲',           zh:'你好',          icon:'👋'},
+    {vn:'Cảm ơn',              rom:'感 恩',            zh:'謝謝',          icon:'🙏'},
+    {vn:'Xin lỗi',             rom:'辛 洛伊',          zh:'對不起',        icon:'😔'},
+    {vn:'Không có gì',         rom:'空 高 之',         zh:'沒關係',        icon:'😊'},
+    {vn:'Tạm biệt',            rom:'探 別',            zh:'再見',          icon:'👋'},
+    {vn:'Hẹn gặp lại',         rom:'欣 嘎 賴',         zh:'再見面',        icon:'🤝'},
+  ],
+  '自我介紹':[
+    {vn:'Tôi tên là',          rom:'堆 顛 拉',         zh:'我叫…',         icon:'👤'},
+    {vn:'Tôi là người Đài Loan',rom:'堆 拉 怒 歹 蘭', zh:'我是台灣人',    icon:'🇹🇼'},
+    {vn:'Tôi học tiếng Việt',  rom:'堆 學 聽 越',      zh:'我學越南語',    icon:'📚'},
+    {vn:'Bạn tên là gì',       rom:'班 顛 拉 之',      zh:'你叫什麼名字',  icon:'❓'},
+    {vn:'Rất vui được gặp bạn',rom:'熱 誰 做 嘎 班',  zh:'很高興認識你',  icon:'😄'},
+    {vn:'Bạn có khỏe không',   rom:'班 高 快 空',      zh:'你好嗎',        icon:'💬'},
+  ],
+  '數字':[
+    {vn:'Một',  rom:'摩特', zh:'一', icon:'1️⃣'},{vn:'Hai',   rom:'哈伊', zh:'二', icon:'2️⃣'},
+    {vn:'Ba',   rom:'巴',   zh:'三', icon:'3️⃣'},{vn:'Bốn',   rom:'本',   zh:'四', icon:'4️⃣'},
+    {vn:'Năm',  rom:'南',   zh:'五', icon:'5️⃣'},{vn:'Sáu',   rom:'騷',   zh:'六', icon:'6️⃣'},
+    {vn:'Bảy',  rom:'拜',   zh:'七', icon:'7️⃣'},{vn:'Tám',   rom:'探',   zh:'八', icon:'8️⃣'},
+    {vn:'Chín', rom:'陳',   zh:'九', icon:'9️⃣'},{vn:'Mười',  rom:'姆欸', zh:'十', icon:'🔟'},
+    {vn:'Trăm', rom:'展',   zh:'百', icon:'💯'},{vn:'Nghìn', rom:'寧',   zh:'千', icon:'🔢'},
+  ],
+  '飲食':[
+    {vn:'Phở',                  rom:'佛',             zh:'河粉',          icon:'🍜'},
+    {vn:'Bánh mì',              rom:'板 米',           zh:'越南法棍',      icon:'🥖'},
+    {vn:'Cà phê',               rom:'嘎 費',           zh:'咖啡',          icon:'☕'},
+    {vn:'Cơm tấm',              rom:'根 探',           zh:'碎米飯',        icon:'🍚'},
+    {vn:'Ngon quá',             rom:'恩 括',           zh:'太好吃了',      icon:'😋'},
+    {vn:'Cho tôi xem thực đơn', rom:'作 堆 先 媽 東', zh:'請給我看菜單',  icon:'📋'},
+    {vn:'Tính tiền',            rom:'丁 錢',           zh:'結帳',          icon:'💰'},
+    {vn:'Nước',                 rom:'怒',              zh:'水',            icon:'💧'},
+  ],
+  '購物':[
+    {vn:'Cái này bao nhiêu tiền',rom:'嘎伊 奈 包 釀 錢',zh:'這個多少錢',  icon:'🛍️'},
+    {vn:'Đắt quá',              rom:'達 括',           zh:'太貴了',        icon:'😱'},
+    {vn:'Rẻ hơn được không',    rom:'再 很 做 空',     zh:'可以便宜一點嗎',icon:'🤑'},
+    {vn:'Tôi muốn mua',         rom:'堆 明 木',        zh:'我想買',        icon:'💳'},
+    {vn:'Không cần',            rom:'空 根',           zh:'不需要',        icon:'🙅'},
+    {vn:'Cảm ơn nhiều',         rom:'感 恩 釀',        zh:'非常謝謝',      icon:'🙏'},
+  ],
+  '緊急':[
+    {vn:'Cứu tôi với',          rom:'救 堆 味',        zh:'救我',          icon:'🆘'},
+    {vn:'Gọi cảnh sát',         rom:'高 嫩 薩',        zh:'叫警察',        icon:'🚔'},
+    {vn:'Tôi bị lạc',           rom:'堆 比 拉',        zh:'我迷路了',      icon:'😰'},
+    {vn:'Bệnh viện ở đâu',      rom:'爸 比恩 惡 道',   zh:'醫院在哪裡',    icon:'🏥'},
+    {vn:'Tôi không hiểu',       rom:'堆 空 黑',        zh:'我不懂',        icon:'🤷'},
+    {vn:'Nói chậm hơn',         rom:'諾伊 遮 很',      zh:'請說慢一點',    icon:'🐢'},
+  ],
+};
+
+/* ══ DATA — 課文對話（109句） ══ */
+const lessonData = {
+  'Bài 1':{topic:'問名字・打招呼',icon:'👋',grammar:'稱謂系統 (anh/chị/em)；問候語 khỏe không？',
+    grammarItems:[{kw:'anh',def:'哥哥/您（對年長男性）'},{kw:'chị',def:'姐姐（對年長女性）'},{kw:'em',def:'弟弟/妹妹（自稱）'},{kw:'cô',def:'小姐/老師'},{kw:'ông',def:'先生（對老年男性）'},{kw:'khỏe không',def:'你好嗎？'},{kw:'Rất vui được gặp',def:'很高興認識/見到'}],
+    examples:[{vn:'Chào anh.',zh:'你好。'},{vn:'Rất vui được gặp anh.',zh:'很高興認識你。'}],
+    situations:[
+      {label:'Bình 與 James Baker 初次見面',icon:'🤝',rows:[
+        {speaker:'Bình',    vn:'Chào anh.',zh:'你好。'},
+        {speaker:'J.Baker', vn:'Chào anh. Xin lỗi, anh tên là gì?',zh:'你好。請問你叫什麼名字？'},
+        {speaker:'Bình',    vn:'Tôi tên là Bình. Rất vui được gặp anh.',zh:'我叫 Bình。很高興認識你。'},
+        {speaker:'J.Baker', vn:'Tôi tên là James. Rất vui được gặp anh.',zh:'我叫 James。很高興認識你。'},
+      ]},
+      {label:'Việt 與 Lan 再次見面',icon:'😊',rows:[
+        {speaker:'Việt',vn:'Chào cô Lan. Cô khỏe không?',zh:'蘭小姐你好。你好嗎？'},
+        {speaker:'Lan', vn:'Chào anh Việt. Tôi khỏe. Còn anh?',zh:'Việt 先生你好。我很好，你呢？'},
+        {speaker:'Việt',vn:'Cám ơn cô. Tôi cũng khỏe.',zh:'謝謝你。我也很好。'},
+        {speaker:'Lan', vn:'Chào anh. Hẹn gặp lại.',zh:'再見。再會。'},
+        {speaker:'Việt',vn:'Chào cô. Hẹn gặp lại.',zh:'再見。再會。'},
+      ]},
+      {label:'課堂上師生對話',icon:'📚',rows:[
+        {speaker:'Sinh viên',vn:'Chào cô.',zh:'老師好。'},
+        {speaker:'Cô giáo',  vn:'Chào các bạn.',zh:'同學們好。'},
+        {speaker:'Sinh viên',vn:'Dạ, khỏe. Cám ơn cô. Còn cô?',zh:'好的，我很好，謝謝老師。老師呢？'},
+        {speaker:'Cô giáo',  vn:'Cám ơn. Tôi cũng khỏe.',zh:'謝謝。我也很好。'},
+      ]},
+    ]},
+  'Bài 2':{topic:'國籍・指示代名詞',icon:'🌏',grammar:'指示代名詞 đây/đó/kia；是非疑問 phải không？',
+    grammarItems:[{kw:'đây',def:'這/這裡（近指）'},{kw:'đó',def:'那/那裡（中指）'},{kw:'kia',def:'那邊（遠指）'},{kw:'phải không',def:'…對嗎？（確認疑問）'},{kw:'người+國籍',def:'…人，例：người Mỹ'},{kw:'anh ấy/cô ấy',def:'他/她（第三人稱）'}],
+    examples:[{vn:'Đây là anh Tom.',zh:'這位是 Tom。'},{vn:'Anh là người Mỹ, phải không?',zh:'你是美國人，對嗎？'}],
+    situations:[
+      {label:'Tom 與 Marry 初次見面',icon:'🤝',rows:[
+        {speaker:'Tom',  vn:'Chào cô.',zh:'妳好。'},
+        {speaker:'Marry',vn:'Chào anh. Xin lỗi, anh tên là Henry, phải không?',zh:'你好。請問你是 Henry 嗎？'},
+        {speaker:'Tom',  vn:'Dạ, không phải. Tôi không phải là Henry. Tôi tên Tom, Tom Scott. Còn cô, cô tên gì?',zh:'不是。我不是 Henry，我叫 Tom，Tom Scott。那你呢？'},
+        {speaker:'Marry',vn:'Tôi tên là Marry. Anh là người Mỹ, phải không?',zh:'我叫 Marry。你是美國人，對嗎？'},
+        {speaker:'Tom',  vn:'Vâng, tôi là người Mỹ.',zh:'是的，我是美國人。'},
+      ]},
+      {label:'Nam 初次認識 Yoko 和 Tom',icon:'🌸',rows:[
+        {speaker:'Yoko',vn:'Chào anh.',zh:'你好。'},
+        {speaker:'Nam', vn:'Chào cô. Xin lỗi, cô là người nước nào?',zh:'妳好。請問你是哪個國家的人？'},
+        {speaker:'Yoko',vn:'Tôi là người Nhật. Tên tôi là Yoko Ono. Còn anh, anh tên gì?',zh:'我是日本人。我叫 Yoko Ono。你叫什麼名字？'},
+        {speaker:'Nam', vn:'Tôi tên là Nam. Xin lỗi, còn đây là ai?',zh:'我叫 Nam。請問這位是誰？'},
+        {speaker:'Yoko',vn:'Đây là anh Tom. Anh ấy là người Anh.',zh:'這位是 Tom，他是英國人。'},
+        {speaker:'Nam', vn:'Chào anh Tom. Rất vui được gặp anh.',zh:'Tom 你好。很高興認識你。'},
+      ]},
+    ]},
+  'Bài 3':{topic:'職業・現在進行',icon:'💼',grammar:'進行式副詞 đang；動詞 làm 問職業',
+    grammarItems:[{kw:'đang',def:'正在（現在進行時）'},{kw:'làm gì',def:'做什麼？'},{kw:'làm+職業',def:'擔任/做…職業'},{kw:'đi làm',def:'去上班'},{kw:'nhân viên',def:'員工'},{kw:'tài xế',def:'司機'}],
+    examples:[{vn:'Tôi đang làm tài xế.',zh:'我在做司機。'},{vn:'Dạo này anh làm gì?',zh:'最近你在做什麼？'}],
+    situations:[
+      {label:'機場迎接外賓',icon:'✈️',rows:[
+        {speaker:'Thủy',   vn:'Xin lỗi, ông là James Baker, phải không ạ?',zh:'請問您是 James Baker 先生嗎？'},
+        {speaker:'J.Baker',vn:'Dạ, phải. Tôi là James Baker.',zh:'是的，我是 James Baker。'},
+        {speaker:'Thủy',   vn:'Tôi tên là Thủy, nhân viên Công ty Du lịch Sài Gòn.',zh:'我叫 Thủy，是西貢旅行社的員工。'},
+        {speaker:'J.Baker',vn:'À, chào cô Thủy.',zh:'啊，Thủy 小姐你好。'},
+        {speaker:'Thủy',   vn:'Tôi đến đón ông. Xe hơi đang chờ ông ở đằng kia. Ông có mệt không ạ?',zh:'我來接您。車子在那邊等您。您累嗎？'},
+        {speaker:'J.Baker',vn:'Không. Cám ơn cô nhiều.',zh:'不累。非常謝謝你。'},
+        {speaker:'Thủy',   vn:'Mời ông lên xe.',zh:'請您上車。'},
+        {speaker:'J.Baker',vn:'Cám ơn cô.',zh:'謝謝你。'},
+      ]},
+      {label:'路上偶遇',icon:'🛵',rows:[
+        {speaker:'Dũng',vn:'Chào anh Nam. Anh đi đâu đấy?',zh:'Nam，你好！你要去哪裡？'},
+        {speaker:'Nam', vn:'A, chào anh. Tôi đi làm. Anh có khỏe không?',zh:'啊，你好！我去上班。你還好嗎？'},
+        {speaker:'Dũng',vn:'Bình thường. Còn anh?',zh:'還好。你呢？'},
+        {speaker:'Nam', vn:'Cám ơn. Tôi cũng bình thường. Dạo này anh làm gì?',zh:'謝謝。我也還好。最近你在做什麼？'},
+        {speaker:'Dũng',vn:'Tôi đang làm tài xế ở Công ty Du lịch Việt Nam.',zh:'我在越南旅行社當司機。'},
+        {speaker:'Nam', vn:'Tôi đang làm nhân viên tiếp thị cho một công ty.',zh:'我在一家公司做行銷人員。'},
+      ]},
+    ]},
+  'Bài 4':{topic:'居住地・自我介紹',icon:'🏠',grammar:'動詞 ở (存在/地點)；được 表示能力',
+    grammarItems:[{kw:'ở đâu',def:'在哪裡？'},{kw:'ở+地點',def:'在…（居住/工作）'},{kw:'được',def:'會/可以（能力）'},{kw:'để làm gì',def:'為了做什麼？'},{kw:'giới thiệu',def:'介紹'},{kw:'kỹ sư',def:'工程師'}],
+    examples:[{vn:'Cô nói tiếng Anh được không?',zh:'你會說英語嗎？'},{vn:'Bây giờ cô sống ở đâu?',zh:'你現在住在哪裡？'}],
+    situations:[
+      {label:'面試場景',icon:'👔',rows:[
+        {speaker:'Thu Thảo',vn:'Xin chào ông.',zh:'您好。'},
+        {speaker:'Giám đốc',vn:'Chào cô. Mời cô ngồi.',zh:'妳好。請坐。'},
+        {speaker:'Thu Thảo',vn:'Dạ, xin cảm ơn ông.',zh:'謝謝您。'},
+        {speaker:'Giám đốc',vn:'Cô tên Thu Thảo, phải không?',zh:'你叫 Thu Thảo，對嗎？'},
+        {speaker:'Thu Thảo',vn:'Dạ, phải.',zh:'是的，沒錯。'},
+        {speaker:'Giám đốc',vn:'Cô nói tiếng Anh được không?',zh:'你會說英語嗎？'},
+        {speaker:'Thu Thảo',vn:'Dạ, được.',zh:'會的。'},
+        {speaker:'Giám đốc',vn:'Thế cô đã học tiếng Anh mấy năm?',zh:'那你學英語學了幾年？'},
+        {speaker:'Thu Thảo',vn:'Dạ, tôi đã học tiếng Anh bốn năm.',zh:'我學英語學了四年。'},
+        {speaker:'Giám đốc',vn:'Cô học tiếng Anh ở đâu?',zh:'你在哪裡學英語？'},
+        {speaker:'Thu Thảo',vn:'Dạ, ở Trường Đại học Khoa học Xã hội và Nhân văn.',zh:'在人文社科大學。'},
+      ]},
+      {label:'派對上介紹朋友',icon:'🥂',rows:[
+        {speaker:'Bình',vn:'Xin giới thiệu với anh: Đây là cô Park, người Hàn Quốc. Còn đây là anh Nam.',zh:'讓我介紹一下：這位是 Park 小姐，韓國人。這位是 Nam 先生。'},
+        {speaker:'Nam', vn:'Rất vui được gặp cô.',zh:'很高興認識妳。'},
+        {speaker:'Park',vn:'Rất vui được gặp anh.',zh:'很高興認識你。'},
+        {speaker:'Nam', vn:'Xin lỗi, cô đến Việt Nam để làm gì?',zh:'請問妳來越南做什麼？'},
+        {speaker:'Park',vn:'Tôi đến Việt Nam để học tiếng Việt. Tôi đang học tiếng Việt ở Khoa Việt Nam học.',zh:'我來越南是為了學越南語。我在越南學系學越南語。'},
+        {speaker:'Nam', vn:'Tôi là kỹ sư. Tôi làm việc ở Bưu điện Thành phố. Bây giờ cô sống ở đâu?',zh:'我是工程師，在市郵政局工作。妳現在住在哪裡？'},
+        {speaker:'Park',vn:'Tôi đang sống ở quận Tân Bình. Còn anh, nhà anh ở đâu?',zh:'我現在住在新平郡。那你呢，你家在哪裡？'},
+        {speaker:'Nam', vn:'Nhà tôi ở đường số 50, đường Nguyễn Thị Diệu, Quận 3, Thành phố Hồ Chí Minh.',zh:'我家在胡志明市第三郡阮氏妙街50號。'},
+      ]},
+    ]},
+  'Bài 5':{topic:'時間表達',icon:'🕐',grammar:'時間詢問 mấy giờ；頻率副詞 thường/ít khi',
+    grammarItems:[{kw:'mấy giờ',def:'幾點？'},{kw:'lúc+時間',def:'在…點'},{kw:'buổi sáng/chiều/tối',def:'早上/下午/晚上'},{kw:'thường',def:'通常/常常'},{kw:'ít khi',def:'很少'},{kw:'rưỡi',def:'半（30分）'}],
+    examples:[{vn:'Mười giờ rưỡi.',zh:'十點半。'},{vn:'Anh thường đi làm lúc mấy giờ?',zh:'你通常幾點去上班？'}],
+    situations:[
+      {label:'準備去機場接客',icon:'✈️',rows:[
+        {speaker:'Việt',    vn:'Sáng nay tôi phải đi sân bay để đón một đoàn khách du lịch Nhật.',zh:'今天早上我要去機場接一個日本旅行團。'},
+        {speaker:'Thu Thủy',vn:'Thế à? Đoàn có bao nhiêu người?',zh:'是嗎？團有幾個人？'},
+        {speaker:'Việt',    vn:'Có 12 người. Bây giờ là mấy giờ, chị Thu Thủy?',zh:'有12個人。Thu Thủy 姐，現在幾點？'},
+        {speaker:'Thu Thủy',vn:'Mười giờ rưỡi.',zh:'十點半。'},
+        {speaker:'Việt',    vn:'Mười giờ rưỡi rồi à? Máy bay đến lúc mấy giờ?',zh:'已經十點半了？飛機幾點到？'},
+        {speaker:'Việt',    vn:'Mười hai giờ trưa.',zh:'中午十二點。'},
+      ]},
+      {label:'談日常作息',icon:'📅',rows:[
+        {speaker:'Mai', vn:'Anh thường đi làm lúc mấy giờ?',zh:'你通常幾點去上班？'},
+        {speaker:'Hùng',vn:'Lúc 6 giờ rưỡi sáng. Còn cô?',zh:'早上六點半。妳呢？'},
+        {speaker:'Mai', vn:'Tôi cũng vậy. Buổi chiều anh thường về đến nhà lúc mấy giờ?',zh:'我也一樣。下午你通常幾點回家？'},
+        {speaker:'Hùng',vn:'Lúc 4 giờ rưỡi hay 5 giờ chiều. Buổi tối cô thường làm gì?',zh:'下午四點半或五點。晚上妳通常做什麼？'},
+        {speaker:'Mai', vn:'Tôi thường đọc sách, đọc báo, xem ti vi, học tiếng Anh. Còn anh?',zh:'我通常看書、看報、看電視、學英語。你呢？'},
+        {speaker:'Hùng',vn:'Tôi thường đọc báo và xem ti vi. Tôi ít khi đọc sách.',zh:'我通常看報和看電視。我很少看書。'},
+        {speaker:'Mai', vn:'Tại sao?',zh:'為什麼？'},
+        {speaker:'Hùng',vn:'Vì tôi không có thời gian.',zh:'因為我沒有時間。'},
+      ]},
+    ]},
+  'Bài 7':{topic:'日期・副詞',icon:'📆',grammar:'副詞 sắp/sẽ；疑問詞 bao lâu/bao giờ',
+    grammarItems:[{kw:'sắp',def:'快要/即將（近未來）'},{kw:'sẽ',def:'將會（一般未來）'},{kw:'bao giờ',def:'什麼時候？'},{kw:'bao lâu',def:'多久？'},{kw:'thứ+數字',def:'星期幾（thứ hai=週一）'},{kw:'chủ nhật',def:'星期日'}],
+    examples:[{vn:'Bao giờ chị đi?',zh:'你什麼時候去？'},{vn:'Chị sẽ ở Đà Lạt bao lâu?',zh:'你會在大叻待多久？'}],
+    situations:[
+      {label:'Thu 邀請 Mai 去大叻旅遊',icon:'🏔️',rows:[
+        {speaker:'Thu',vn:'Chị Mai này, tôi sắp đi du lịch Đà Lạt.',zh:'Mai 姐，我快要去大叻旅遊了。'},
+        {speaker:'Mai',vn:'Ồ, hay quá! Bao giờ chị đi?',zh:'喔，太棒了！你什麼時候去？'},
+        {speaker:'Thu',vn:'Chủ nhật tuần này. Chị đi với tôi không?',zh:'這週日。你要跟我去嗎？'},
+        {speaker:'Mai',vn:'Để tôi xem... Hôm nay là thứ mấy?',zh:'讓我看看⋯今天是星期幾？'},
+        {speaker:'Thu',vn:'Hôm nay là thứ tư.',zh:'今天是星期三。'},
+        {speaker:'Mai',vn:'Thứ tư rồi à? Tiếc quá. Tôi còn nhiều việc phải làm ở công ty. Chị sẽ ở Đà Lạt bao lâu?',zh:'已經星期三了？太可惜了。我公司還有很多事要做。你會在大叻待多久？'},
+        {speaker:'Thu',vn:'Ba ngày. Chiều thứ ba tôi về.',zh:'三天。我週二下午回來。'},
+        {speaker:'Mai',vn:'Chúc chị đi Đà Lạt vui.',zh:'祝你去大叻玩得開心。'},
+        {speaker:'Thu',vn:'Cám ơn chị. Tôi sẽ có quà cho chị.',zh:'謝謝你。我會帶禮物給你的。'},
+      ]},
+      {label:'Hải 與 Mai 在語言中心相遇',icon:'🏫',rows:[
+        {speaker:'Hải',vn:'Chào chị Mai.',zh:'Mai 姐你好。'},
+        {speaker:'Mai',vn:'Chào anh Hải. Anh làm gì ở đây?',zh:'Hải 你好。你在這裡做什麼？'},
+        {speaker:'Hải',vn:'Tôi học tiếng Anh. Còn chị?',zh:'我學英語。你呢？'},
+        {speaker:'Mai',vn:'Tôi học tiếng Pháp. Anh học tiếng Anh ở đây bao lâu rồi?',zh:'我學法語。你在這裡學英語多久了？'},
+        {speaker:'Hải',vn:'Hơn một năm rồi. Còn chị, chị học ở đây bao lâu rồi?',zh:'一年多了。那你呢，你在這裡學多久了？'},
+        {speaker:'Mai',vn:'Khoảng bốn tháng rồi. Tôi học từ 5 giờ rưỡi chiều đến 7 giờ tối.',zh:'大約四個月了。我從下午五點半上課到晚上七點。'},
+        {speaker:'Hải',vn:'Tôi cũng vậy. Chị học mấy buổi một tuần?',zh:'我也一樣。你一週上幾次課？'},
+        {speaker:'Mai',vn:'Ba buổi một tuần: tối thứ hai, tối thứ tư và tối thứ sáu. Thôi, sắp đến giờ học rồi, chào anh.',zh:'一週三次：週一、週三、週五晚上。好了，快上課了，再見。'},
+        {speaker:'Hải',vn:'Vâng, chào chị.',zh:'好的，再見。'},
+      ]},
+    ]},
+  'Bài 8':{topic:'問路・方向',icon:'🗺️',grammar:'副詞 lắm/mới；否定 không...đâu；命令語氣 đi',
+    grammarItems:[{kw:'lắm',def:'很/非常（形容詞後）'},{kw:'mới',def:'才/剛（時間副詞）'},{kw:'không...đâu',def:'才不…呢（否定強調）'},{kw:'動詞+đi',def:'…吧（命令/建議）'},{kw:'đi thẳng',def:'直走'},{kw:'rẽ trái/phải',def:'左轉/右轉'},{kw:'ngã tư',def:'十字路口'}],
+    examples:[{vn:'Không xa lắm đâu.',zh:'不太遠。（才不遠呢）'},{vn:'Cô đi thẳng đường này đi.',zh:'妳就沿這條路直走吧。'}],
+    situations:[
+      {label:'Yoko 問路去郵局',icon:'📮',rows:[
+        {speaker:'Yoko',           vn:'Xin lỗi, anh làm ơn cho hỏi thăm.',zh:'不好意思，請問一下。'},
+        {speaker:'Người đi đường', vn:'Dạ, cô hỏi gì?',zh:'好的，妳要問什麼？'},
+        {speaker:'Yoko',           vn:'Bưu điện ở đâu ạ?',zh:'請問郵局在哪裡？'},
+        {speaker:'Người đi đường', vn:'Bưu điện Thành phố, phải không? Cô đi thẳng đường này. Đến ngã tư thì rẽ trái.',zh:'是市中心郵局嗎？妳沿這條路直走，到十字路口左轉。'},
+        {speaker:'Yoko',           vn:'Từ đây đến đó có xa không, anh?',zh:'從這裡到那裡遠嗎？'},
+        {speaker:'Người đi đường', vn:'Không xa lắm đâu. Chỉ khoảng 200 mét.',zh:'不太遠。大概只有200公尺。'},
+        {speaker:'Yoko',           vn:'Nhưng tôi mới hỏi một người. Người đó nói là còn xa lắm.',zh:'但我剛才問了一個人，那個人說還很遠。'},
+        {speaker:'Người đi đường', vn:'Không phải đâu. Cô đi thẳng đường này đi. Không lạc đường đâu.',zh:'才不是呢。妳就沿這條路直走。不會迷路的。'},
+      ]},
+      {label:'Tân 夫婦去市場途中問路',icon:'🏪',rows:[
+        {speaker:'Tân',     vn:'Ôi, nặng quá! Mình kêu xích lô đi, em.',zh:'哎，好重！我們叫三輪車吧，親愛的。'},
+        {speaker:'Xuân',    vn:'Tốn tiền lắm. Sắp đến nơi rồi. Đến ngã tư, em sẽ hỏi cảnh sát.',zh:'很費錢的。快到了。到十字路口我去問警察。'},
+        {speaker:'Tân',     vn:'Ừ, cảnh sát đang đứng kìa, em hỏi đi!',zh:'對，警察就站在那裡，你去問吧！'},
+        {speaker:'Xuân',    vn:'Dạ, xin lỗi, anh làm ơn cho hỏi: Chợ Nancy có gần đây không ạ?',zh:'您好，不好意思，請問：Nancy 市場離這裡近嗎？'},
+        {speaker:'Cảnh sát',vn:'Chợ Nancy hả? Chị đi thẳng đường này. Đến ngã tư thứ hai, rẽ trái. Đi thêm khoảng 300 mét.',zh:'Nancy 市場嗎？妳沿這條路直走，到第二個十字路口左轉，再走約300公尺。'},
+        {speaker:'Xuân',    vn:'Vậy, từ đây đến đó còn khoảng bao nhiêu mét?',zh:'那麼從這裡到那裡大約還有幾公尺？'},
+        {speaker:'Cảnh sát',vn:'À, để xem... Có lẽ khoảng hai cây số.',zh:'讓我想想⋯大概兩公里。'},
+        {speaker:'Xuân',    vn:'Cám ơn anh.',zh:'謝謝你。'},
+        {speaker:'Tân',     vn:'Hai cây số. Xa quá!',zh:'兩公里，太遠了！'},
+        {speaker:'Xuân',    vn:'Không xa lắm đâu. Đi đi, anh.',zh:'才不遠呢。走吧，親愛的。'},
+        {speaker:'Tân',     vn:'Nhưng túi xách này nặng quá!',zh:'但這個袋子太重了！'},
+        {speaker:'Xuân',    vn:'Để em mang cho... Ồ, nặng quá! Có lẽ mình phải kêu xích lô...',zh:'讓我來拿⋯喔，好重！也許我們還是得叫三輪車⋯'},
+      ]},
+    ]},
+};
+
+/* ══ DATA — 單字題庫 ══ */
+const vocabQuiz = [
+  {vn:'Xin chào', zh:'你好',    wrong:['謝謝','對不起','再見']},
+  {vn:'Cảm ơn',   zh:'謝謝',    wrong:['你好','再見','對不起']},
+  {vn:'Phở',      zh:'河粉',    wrong:['咖啡','越南法棍','碎米飯']},
+  {vn:'Một',      zh:'一',      wrong:['二','三','五']},
+  {vn:'Hai',      zh:'二',      wrong:['一','三','四']},
+  {vn:'Ba',       zh:'三',      wrong:['二','四','六']},
+  {vn:'Cà phê',   zh:'咖啡',    wrong:['茶','啤酒','果汁']},
+  {vn:'Ngon',     zh:'好吃',    wrong:['好喝','漂亮','便宜']},
+  {vn:'Tạm biệt', zh:'再見',    wrong:['你好','謝謝','對不起']},
+  {vn:'Đắt',      zh:'貴',      wrong:['便宜','免費','划算']},
+  {vn:'Năm',      zh:'五',      wrong:['四','六','七']},
+  {vn:'Cơm',      zh:'米飯',    wrong:['麵包','湯','水']},
+  {vn:'Nước',     zh:'水',      wrong:['火','土','風']},
+  {vn:'Bạn',      zh:'朋友/你', wrong:['我','他','她']},
+  {vn:'Tôi',      zh:'我',      wrong:['你','他','我們']},
+  {vn:'Không',    zh:'不/沒有', wrong:['是','有','好']},
+  {vn:'Ăn',       zh:'吃',      wrong:['喝','睡','走']},
+  {vn:'Uống',     zh:'喝',      wrong:['吃','看','說']},
+  {vn:'Đẹp',      zh:'漂亮',    wrong:['醜','高','矮']},
+  {vn:'Nhà',      zh:'家/房子', wrong:['學校','公司','醫院']},
+];
+
+/* ══ DATA — 文化 ══ */
+const cultures = [
+  {icon:'👥',title:'稱謂系統 — 越南語核心',body:'越南語沒有固定的「我」和「你」，而是根據對方年齡與關係選用稱謂。對年長男性稱「anh（兄）」，年長女性稱「chị（姐）」，對老師稱「cô/thầy」，對長輩稱「ông/bà」。正確使用稱謂是打開越南人心門的第一步。',phrase:'Rất vui được gặp anh.',zh:'很高興認識你。'},
+  {icon:'🎋',title:'農曆新年 Tết',body:'Tết Nguyên Đán 是越南最重要的節日。人們返鄉團圓、祭祖、互贈紅包（bao lì xì）。「Chúc Mừng Năm Mới」是最常見的新年祝福語。',phrase:'Chúc Mừng Năm Mới',zh:'新年快樂'},
+  {icon:'🍜',title:'飲食文化 — 共食與草藥',body:'越南料理以新鮮草藥（rau thơm）、清淡口味聞名。用餐前說一句「Mời bạn ăn cơm」表示禮貌。河內（北）和胡志明市（南）口味差異顯著，南方偏甜。',phrase:'Mời bạn ăn cơm',zh:'請用餐'},
+  {icon:'👘',title:'Áo dài 奧黛',body:'Áo dài 是越南傳統服裝，修身長衫配寬鬆長褲。現在主要在節慶、婚禮和學校制服中見到，代表越南優雅的文化美學。',phrase:'Áo dài rất đẹp',zh:'奧黛很漂亮'},
+  {icon:'🛵',title:'機車文化 — 過馬路秘訣',body:'越南是全球機車密度最高的國家之一。過馬路時以穩定速度慢慢走過，切勿突然停止，機車會自動避開你。叫摩托車計程車（xe ôm）前先確認價格。',phrase:'Bao nhiêu tiền?',zh:'多少錢？'},
+  {icon:'🗣️',title:'南北方言差異',body:'越南語分北部（河內）、中部（順化）、南部（胡志明市）三大方言。南部聲調較簡化（僅4個功能調），適合初學者；北部6聲調是教學標準語。',phrase:'Bạn nói tiếng gì?',zh:'你說什麼語言？'},
+  {icon:'🏫',title:'敬語「Dạ」',body:'「Dạ」是表示禮貌應答的語氣詞，類似台語的「是」或日語的「はい」。對長輩、老師或陌生人說話時加上 Dạ，會讓對方感受到你的誠意與教養。',phrase:'Dạ, phải. Cám ơn ông.',zh:'是的，沒錯。謝謝您。'},
+];
+
+/* ══ RENDER — 聲調 ══ */
+function renderTones() {
+  const grid = document.getElementById('toneGrid');
+  tones.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'tone-card';
+    card.innerHTML = `<div class="tone-shape" style="color:${t.hex}">${t.shape}</div><div class="tone-mark" style="color:${t.hex}">${t.mark}</div><div class="tone-name">${t.name}</div><div class="tone-vn">${t.vn}</div><div class="tone-ex" style="color:${t.hex}">${t.example}</div><div class="tone-meaning">${t.meaning}</div><div class="tone-tap-hint">🔊 點擊聆聽</div>`;
+    card.addEventListener('click', () => { speak(t.example, card); showToast(`${t.example} ＝ ${t.meaning}`); });
+    grid.appendChild(card);
+  });
+}
+
+/* ══ RENDER — 字母 ══ */
+function renderAlpha() {
+  const make = (arr, id) => {
+    const row = document.getElementById(id);
+    arr.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'alpha-btn';
+      btn.innerHTML = `${item.l}<span>${item.p}</span>`;
+      btn.addEventListener('click', () => { speak(item.l, btn); showToast(`${item.l} ≈ ${item.p}`); });
+      row.appendChild(btn);
+    });
+  };
+  make(vowels,'vowelRow'); make(consonants,'consonantRow'); make(specials,'specialRow');
+}
+
+/* ══ RENDER — 常用句 ══ */
+let currentPhrase = '問候';
+function renderPhraseChips() {
+  const bar = document.getElementById('phraseChips');
+  Object.keys(phraseLessons).forEach(key => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (key === currentPhrase ? ' active' : '');
+    chip.textContent = key;
+    chip.addEventListener('click', () => {
+      currentPhrase = key;
+      document.querySelectorAll('#phraseChips .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active'); renderPhrases();
+    });
+    bar.appendChild(chip);
+  });
+}
+function renderPhrases() {
+  const list = document.getElementById('phraseList');
+  list.innerHTML = '';
+  phraseLessons[currentPhrase].forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'phrase-card';
+    card.innerHTML = `<div class="ph-icon">${p.icon}</div><div class="ph-body"><div class="ph-vn">${p.vn}</div><div class="ph-rom">${p.rom}</div><div class="ph-zh">${p.zh}</div></div><div class="ph-actions"><button class="speak-btn">🔊</button><div class="ph-slow">慢速</div><button class="speak-btn">🐢</button></div>`;
+    const btns = card.querySelectorAll('.speak-btn');
+    btns[0].addEventListener('click', e => { e.stopPropagation(); speak(p.vn, card, 1.0); });
+    btns[1].addEventListener('click', e => { e.stopPropagation(); speak(p.vn, card, 0.55); showToast('慢速播放中…'); });
+    card.addEventListener('click', () => speak(p.vn, card, 1.0));
+    list.appendChild(card);
+  });
+}
+
+/* ══ RENDER — 課文對話 ══ */
+let currentLesson = 'Bài 1';
+function renderDialogueChips() {
+  const bar = document.getElementById('dialogueChips');
+  Object.keys(lessonData).forEach(key => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (key === currentLesson ? ' active' : '');
+    chip.textContent = key + ' ' + lessonData[key].icon;
+    chip.addEventListener('click', () => {
+      currentLesson = key;
+      document.querySelectorAll('#dialogueChips .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active'); renderSituations();
+    });
+    bar.appendChild(chip);
+  });
+}
+function renderSituations() {
+  const container = document.getElementById('dialogueSituations');
+  container.innerHTML = '';
+  const lesson = lessonData[currentLesson];
+  const topicEl = document.createElement('div');
+  topicEl.style.cssText = 'font-size:13px;font-weight:700;color:var(--mid);margin-bottom:12px';
+  topicEl.textContent = currentLesson + '：' + lesson.topic;
+  container.appendChild(topicEl);
+  lesson.situations.forEach(sit => {
+    const block = document.createElement('div');
+    block.className = 'situation-block';
+    const lbl = document.createElement('div');
+    lbl.className = 'situation-label';
+    lbl.innerHTML = `<span>${sit.icon}</span>${sit.label}`;
+    block.appendChild(lbl);
+    const dl = document.createElement('div');
+    dl.className = 'dialogue-list';
+    sit.rows.forEach(row => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'dialogue-row';
+      rowEl.innerHTML = `<div class="dr-speaker">${row.speaker}</div><div class="dr-body"><div class="dr-vn">${row.vn}</div><div class="dr-zh">${row.zh}</div></div><button class="speak-btn" style="width:28px;height:28px;font-size:13px">🔊</button>`;
+      const h = e => { e && e.stopPropagation(); speak(row.vn, rowEl, 0.95); showToast(row.zh); };
+      rowEl.querySelector('.speak-btn').addEventListener('click', h);
+      rowEl.addEventListener('click', h);
+      dl.appendChild(rowEl);
+    });
+    block.appendChild(dl);
+    container.appendChild(block);
+  });
+  container.appendChild(Object.assign(document.createElement('div'), {className:'info-box',innerHTML:`💡 <strong>語法重點：</strong>${lesson.grammar}`}));
+}
+
+/* ══ RENDER — 語法 ══ */
+function renderGrammar() {
+  const container = document.getElementById('grammarCards');
+  Object.entries(lessonData).forEach(([key, lesson]) => {
+    const card = document.createElement('div');
+    card.className = 'gram-card';
+    card.innerHTML = `
+      <div class="gram-head" onclick="this.parentElement.classList.toggle('open')">
+        <div class="gram-head-icon">${lesson.icon}</div>
+        <div class="gram-head-text"><div class="gram-lesson">${key}</div><div class="gram-topic">${lesson.topic}</div></div>
+        <div class="gram-arrow">▾</div>
+      </div>
+      <div class="gram-body">
+        <div class="gram-focus-label">語法重點</div>
+        <div class="gram-focus">${lesson.grammar}</div>
+        <div class="gram-focus-label" style="margin-top:10px">詞彙解析</div>
+        <div class="gram-items">${lesson.grammarItems.map(i=>`<div class="gram-item"><span class="gram-item-kw">${i.kw}</span><span class="gram-item-def">${i.def}</span></div>`).join('')}</div>
+        <div class="gram-focus-label" style="margin-top:12px">例句（點擊聆聽）</div>
+        <div class="gram-ex-list">${lesson.examples.map(ex=>`<div class="gram-ex" onclick="speak('${ex.vn.replace(/'/g,"\\'")}',this)"><div style="flex:1"><div class="gram-ex-vn">${ex.vn}</div><div class="gram-ex-zh">${ex.zh}</div></div><span>🔊</span></div>`).join('')}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+/* ══ RENDER — 文化 ══ */
+function renderCulture() {
+  const container = document.getElementById('cultureCards');
+  cultures.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'cult-card';
+    card.innerHTML = `<div class="cult-head"><span class="cult-icon">${c.icon}</span><span class="cult-title">${c.title}</span></div><div class="cult-body"><p>${c.body}</p><div class="cult-vn"><div class="cult-vn-text"><div class="cult-vn-phrase">${c.phrase}</div><div class="cult-vn-zh">${c.zh}</div></div><button class="speak-btn">🔊</button></div></div>`;
+    const vn = card.querySelector('.cult-vn'), btn = card.querySelector('.speak-btn');
+    const h = () => speak(c.phrase, vn);
+    vn.addEventListener('click', h);
+    btn.addEventListener('click', e => { e.stopPropagation(); h(); });
+    container.appendChild(card);
+  });
+}
+
+/* ══ QUIZ ══ */
+let dialoguePool = [], qMode = 'vocab', qList = [], qIdx = 0, qScore = 0, answered = false, currentQuizVn = '';
+
+function buildDialoguePool() {
+  Object.entries(lessonData).forEach(([key, lesson]) => {
+    lesson.situations.forEach(sit => {
+      sit.rows.forEach(row => { dialoguePool.push({lesson:key, vn:row.vn, zh:row.zh}); });
+    });
+  });
+}
+
+const quizModes = [
+  {id:'vocab',label:'單字（常用）'},
+  {id:'Bài 1',label:'Bài 1'},{id:'Bài 2',label:'Bài 2'},{id:'Bài 3',label:'Bài 3'},
+  {id:'Bài 4',label:'Bài 4'},{id:'Bài 5',label:'Bài 5'},{id:'Bài 7',label:'Bài 7'},
+  {id:'Bài 8',label:'Bài 8'},{id:'all',label:'全混合'},
+];
+function renderQuizModes() {
+  const row = document.getElementById('quizModeRow');
+  quizModes.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'q-mode-btn' + (m.id === qMode ? ' active' : '');
+    btn.textContent = m.label;
+    btn.addEventListener('click', () => {
+      qMode = m.id;
+      document.querySelectorAll('.q-mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); startQuiz();
+    });
+    row.appendChild(btn);
+  });
+}
+
+function getPool() {
+  if (qMode === 'vocab') return vocabQuiz.map(q => ({vn:q.vn, zh:q.zh, wrongs:q.wrong}));
+  const pool = qMode === 'all' ? dialoguePool : dialoguePool.filter(q => q.lesson === qMode);
+  const allZh = [...new Set([...dialoguePool.map(q=>q.zh), ...vocabQuiz.map(q=>q.zh)])];
+  return pool.map(q => ({vn:q.vn, zh:q.zh, wrongs:shuffle(allZh.filter(z=>z!==q.zh)).slice(0,3)}));
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function startQuiz() {
+  const pool = getPool();
+  if (!pool.length) { showToast('此模式無題目'); return; }
+  qList = shuffle(pool).slice(0, Math.min(10, pool.length));
+  qIdx = 0; qScore = 0; answered = false;
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('resultBox').classList.remove('show');
+  showQuestion();
+}
+function showQuestion() {
+  answered = false;
+  const q = qList[qIdx];
+  currentQuizVn = q.vn;
+  document.getElementById('qNum').textContent = qIdx + 1;
+  document.getElementById('qTotal').textContent = qList.length;
+  document.getElementById('qScore').textContent = qScore;
+  document.getElementById('qWord').textContent = q.vn;
+  document.getElementById('qBar').style.width = (qIdx / qList.length * 100) + '%';
+  document.getElementById('qFeedback').classList.remove('show','ok','no');
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('qSpeakBtn').classList.remove('speaking');
+  const opts = shuffle([q.zh, ...q.wrongs.slice(0,3)]);
+  const container = document.getElementById('qOpts');
+  container.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt'; btn.textContent = opt;
+    btn.addEventListener('click', () => answer(btn, opt, q.zh, q.vn));
+    container.appendChild(btn);
+  });
+  setTimeout(() => speak(q.vn, document.getElementById('qSpeakBtn'), 0.9), 400);
+}
+function speakCurrent() { speak(currentQuizVn, document.getElementById('qSpeakBtn'), 0.9); }
+function answer(btn, chosen, correct, vnWord) {
+  if (answered) return;
+  answered = true;
+  const fb = document.getElementById('qFeedback');
+  if (chosen === correct) {
+    btn.classList.add('correct'); qScore++;
+    fb.textContent = '🎉 答對了！Đúng rồi!';
+    fb.className = 'q-feedback show ok';
+    speak('Đúng rồi', null, 1.0);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt').forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    fb.innerHTML = `❌ 答錯了。<br>正確：${correct}`;
+    fb.className = 'q-feedback show no';
+    setTimeout(() => speak(vnWord, null, 0.7), 600);
+  }
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  document.getElementById('nextBtn').classList.add('show');
+}
+function nextQuestion() { qIdx++; if (qIdx >= qList.length) showResult(); else showQuestion(); }
+function showResult() {
+  document.getElementById('quizArea').style.display = 'none';
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+  const pct = qScore / qList.length;
+  let emoji = '😅', label = '繼續練習，Cố lên!';
+  if (pct >= 0.9) { emoji = '🏆'; label = 'Xuất sắc！完美！繼續保持！'; speak('Xuất sắc', null); }
+  else if (pct >= 0.7) { emoji = '🎉'; label = 'Tốt lắm！很棒！再接再厲！'; speak('Tốt lắm', null); }
+  else if (pct >= 0.5) { emoji = '👍'; label = 'Khá tốt！不錯哦！'; speak('Khá tốt', null); }
+  document.getElementById('rEmoji').textContent = emoji;
+  document.getElementById('rScore').textContent = `${qScore}/${qList.length}`;
+  document.getElementById('rLabel').textContent = label;
+}
+
+/* ══ NAV & TOAST ══ */
+function showTab(id, btnEl) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btnEl.classList.add('active');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ══ INIT ══ */
+initTTS();
+renderTones();
+renderAlpha();
+renderPhraseChips();
+renderPhrases();
+renderDialogueChips();
+renderSituations();
+buildDialoguePool();
+renderQuizModes();
+renderGrammar();
+renderCulture();
+startQuiz();
+</script>
+</body>
+</html>
