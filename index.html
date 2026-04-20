@@ -1352,7 +1352,7 @@ function renderPhrases() {
   phraseLessons[currentPhrase].forEach(p => {
     const card = document.createElement('div');
     card.className = 'phrase-card';
-    card.innerHTML = `<div class="ph-icon">${p.icon}</div><div class="ph-body"><div class="ph-vn">${p.vn}</div><div class="ph-rom">${p.rom}</div><div class="ph-zh">${p.zh}</div></div><div class="ph-actions"><button class="speak-btn">🔊</button><div class="ph-slow">慢速</div><button class="speak-btn">🐢</button></div>`;
+    card.innerHTML = `<div class="ph-icon">${p.icon}</div><div class="ph-body"><div class="ph-vn">${p.vn}</div><div class="ph-rom">${p.rom||''}</div><div class="ph-zh">${p.zh}</div></div><div class="ph-actions"><button class="speak-btn">🔊</button><div class="ph-slow">慢速</div><button class="speak-btn">🐢</button></div>`;
     const btns = card.querySelectorAll('.speak-btn');
     btns[0].addEventListener('click', e => { e.stopPropagation(); speak(p.vn, card, 1.0); });
     btns[1].addEventListener('click', e => { e.stopPropagation(); speak(p.vn, card, 0.55); showToast('慢速播放中…'); });
